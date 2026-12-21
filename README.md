@@ -300,12 +300,14 @@ The backend flag stays on for everyone. All targeting is done on the React flag.
 
 ### 5.5 Segments
 
-Create two rule-based segments:
+Each stack has its own pair of rule-based segments, so a change to one stack's segments does not affect the other. Create the pair for the stack you are running:
 
-| Segment key | Rule |
-|---|---|
-| `internal-users` | context kind `user`, attribute `internal`, is one of `true` |
-| `design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
+| Stack | Segment key | Rule |
+|---|---|---|
+| Java | `platform-internal-users` | context kind `user`, attribute `internal`, is one of `true` |
+| Java | `platform-design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
+| Python | `ais-internal-users` | context kind `user`, attribute `internal`, is one of `true` |
+| Python | `ais-design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
 
 ### 5.6 React flag
 
@@ -320,7 +322,7 @@ Run each step on the React flag of the stack you are testing (`platform-dashboar
 | 1 | Add a rule: `tenant` `tier` is one of `poc`, serve `true`. Then add `smb`, then `enterprise`. | 10 tenants on, then 20, then 30. |
 | 2 | Add a rule: `cluster` `region` is one of `india`, serve `true`. Then try `cluster` key is one of `cl-aws-us-01`. | The 10 tenants in that region are on. Then the 5 tenants in that cluster. |
 | 3 | Target the individual `tenant` context `tnt-1003`, serve `true`. Then remove it. | Only `tnt-1003` is on. Then none. |
-| 4 | Add a rule: context is in segment `internal-users` or `design-partners`, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
+| 4 | Add a rule: context is in either of that stack's two segments, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every square turns grey and the count shows 0 of 30 within moments, with no reload. |
