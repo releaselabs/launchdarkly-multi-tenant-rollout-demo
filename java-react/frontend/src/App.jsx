@@ -115,7 +115,7 @@ export default function App() {
                 <td><Pill on={showNewDashboard} /></td>
               </tr>
               <tr>
-                <td>Backend flag <code>{dashboard?.flagKey ?? 'tenant-dashboard-v2-api'}</code></td>
+                <td>Backend flag <code>{dashboard?.flagKey ?? 'platform-dashboard-v2-api'}</code></td>
                 <td>{dashboard ? <Pill on={dashboard.flagValue} /> : 'no data'}</td>
               </tr>
             </tbody>

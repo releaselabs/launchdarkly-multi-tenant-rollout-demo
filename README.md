@@ -7,7 +7,7 @@ Two small reference apps that release a new dashboard to tenants in a controlled
 | Java 21 + React 18.3 | `java-react/` | Spring Boot, port 8080 | port 5173 |
 | Python 3.14 + React 19 | `python-react/` | Flask, port 8000 | port 5174 |
 
-Both stacks behave the same and use the same two flags, the same context and the same sample data.
+Both stacks behave the same and use the same context and sample data. Each stack has its own pair of flags, so one app can be released, rolled back or tested without affecting the other.
 
 ## Contents
 
@@ -25,14 +25,23 @@ Both stacks behave the same and use the same two flags, the same context and the
 
 ## 1. What the demo shows
 
-A new dashboard is released behind two flags:
+In each app a new dashboard is released behind two flags:
 
-| Flag key | Evaluated in | Role |
+| Flag | Evaluated in | Role |
 |---|---|---|
-| `tenant-dashboard-v2-ui` | React app (client-side ID) | Shows the new dashboard. Carries all targeting and rollout rules. |
-| `tenant-dashboard-v2-api` | Backend (server-side SDK key) | Turns on the new API response. It is the prerequisite of the React flag. |
+| React flag | React app (client-side ID) | Shows the new dashboard. Carries all targeting and rollout rules. |
+| Backend flag | Backend (server-side SDK key) | Turns on the new API response. It is the prerequisite of the React flag. |
 
-With these two flags you can:
+Each stack has its own pair, so there are four flags in total:
+
+| Stack | React flag | Backend flag |
+|---|---|---|
+| Java 21 + React 18.3 | `platform-dashboard-v2-ui` | `platform-dashboard-v2-api` |
+| Python 3.14 + React 19 | `ais-dashboard-v2-ui` | `ais-dashboard-v2-api` |
+
+A change to one stack's flags does not affect the other stack. The rest of this document uses the Java stack's keys in examples; for the Python stack use the `ais-` keys.
+
+With these flags you can:
 
 - Release by tenant tier: `poc`, then `smb`, then `enterprise`.
 - Release to one region or one cluster first.
@@ -137,9 +146,9 @@ The React app and the backend send the same context, so both flags are evaluated
 
 The flow on each page load:
 
-1. The React app evaluates `tenant-dashboard-v2-ui` and shows the new or the classic dashboard.
+1. The React app evaluates its React flag and shows the new or the classic dashboard.
 2. The React app calls the backend with the same context.
-3. The backend evaluates `tenant-dashboard-v2-api` and returns the new or the classic response.
+3. The backend evaluates its backend flag and returns the new or the classic response.
 4. When a flag changes in LaunchDarkly, both SDKs receive the change over their streaming connection and the screen updates without a reload.
 
 Because the backend flag is the prerequisite of the React flag, the new dashboard is never shown to a context for which the new API is off.
@@ -175,7 +184,7 @@ Read the flag and tell LaunchDarkly when the context changes (`src/App.jsx`):
 ```jsx
 import { useBoolVariation, useLDClient } from '@launchdarkly/react-sdk';
 
-const showNewDashboard = useBoolVariation('tenant-dashboard-v2-ui', false);
+const showNewDashboard = useBoolVariation('platform-dashboard-v2-ui', false);
 const ldClient = useLDClient();
 
 useEffect(() => {
@@ -207,7 +216,7 @@ LDContext context = LDContext.createMulti(
     LDContext.builder(ContextKind.of("tenant"), tenantId).set("tier", tier).set("designPartner", designPartner).build(),
     LDContext.builder(ContextKind.of("cluster"), clusterId).set("region", region).set("cloud", cloud).build());
 
-boolean newApi = client.boolVariation("tenant-dashboard-v2-api", context, false);
+boolean newApi = client.boolVariation("platform-dashboard-v2-api", context, false);
 ```
 
 ### Python
@@ -234,7 +243,7 @@ context = Context.create_multi(
     Context.builder(cluster_id).kind("cluster").set("region", region).set("cloud", cloud).build(),
 )
 
-new_api = client.variation("tenant-dashboard-v2-api", context, False)
+new_api = client.variation("ais-dashboard-v2-api", context, False)
 ```
 
 ### Rules that apply to all three
@@ -250,28 +259,34 @@ Do this once, in the environment whose keys are in `.env`.
 
 ### 5.1 Flags
 
-Create two boolean flags. Mark both as temporary.
+Create four boolean flags, two per stack. Mark all as temporary.
 
-| Flag key | Client-side SDK availability | Variations |
-|---|---|---|
-| `tenant-dashboard-v2-api` | On ("SDKs using Client-side ID") | `true` / `false` |
-| `tenant-dashboard-v2-ui` | On ("SDKs using Client-side ID") | `true` / `false` |
+| Flag key | Used by | Client-side SDK availability | Variations |
+|---|---|---|---|
+| `platform-dashboard-v2-api` | Java backend | On ("SDKs using Client-side ID") | `true` / `false` |
+| `platform-dashboard-v2-ui` | React 18.3 app | On ("SDKs using Client-side ID") | `true` / `false` |
+| `ais-dashboard-v2-api` | Python backend | On ("SDKs using Client-side ID") | `true` / `false` |
+| `ais-dashboard-v2-ui` | React 19 app | On ("SDKs using Client-side ID") | `true` / `false` |
 
-Both flags must be available to client-side SDKs. LaunchDarkly requires this of a prerequisite flag when the dependent flag is used by a client-side SDK.
+If you run only one stack, create only its two flags.
 
-For both flags set "If targeting is off, serve" to `false`.
+All flags must be available to client-side SDKs. LaunchDarkly requires this of a prerequisite flag when the dependent flag is used by a client-side SDK.
+
+For every flag set "If targeting is off, serve" to `false`.
 
 ### 5.2 Prerequisite
 
-1. Open `tenant-dashboard-v2-ui`, **Targeting** tab.
-2. Add a prerequisite: flag `tenant-dashboard-v2-api`, variation `true`.
+1. Open `platform-dashboard-v2-ui`, **Targeting** tab.
+2. Add a prerequisite: flag `platform-dashboard-v2-api`, variation `true`.
 3. Save.
+4. Repeat for `ais-dashboard-v2-ui` with prerequisite `ais-dashboard-v2-api`.
 
 ### 5.3 Backend flag
 
-1. Open `tenant-dashboard-v2-api`.
+1. Open `platform-dashboard-v2-api`.
 2. Set the default rule to serve `true`.
 3. Turn the flag on.
+4. Repeat for `ais-dashboard-v2-api`.
 
 The backend flag stays on for everyone. All targeting is done on the React flag.
 
@@ -290,11 +305,11 @@ Create two rule-based segments:
 
 ### 5.6 React flag
 
-Turn `tenant-dashboard-v2-ui` on with the default rule serving `false`. Each test in the next section adds one rule above the default rule.
+Turn `platform-dashboard-v2-ui` and `ais-dashboard-v2-ui` on with the default rule serving `false`. Each test in the next section adds one rule above the default rule.
 
 ## 6. Try it
 
-Run each step on the React flag `tenant-dashboard-v2-ui`, watch the rollout view, then remove the rule before the next step.
+Run each step on the React flag of the stack you are testing (`platform-dashboard-v2-ui` or `ais-dashboard-v2-ui`), watch that app's rollout view, then remove the rule before the next step. The other stack's app does not change.
 
 | # | What to do in LaunchDarkly | What you see in the app |
 |---|---|---|
@@ -305,7 +320,7 @@ Run each step on the React flag `tenant-dashboard-v2-ui`, watch the rollout view
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every tenant shows the classic dashboard within moments. |
-| 8 | With the React flag serving `true` to all, turn the backend flag `tenant-dashboard-v2-api` off. | Both columns turn off for every tenant. Turn it on again and both return. |
+| 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Both columns turn off for every tenant. Turn it on again and both return. |
 | 9 | Open the flag's **Monitoring** tab. | The evaluations chart shows the count for each variation. |
 | 10 | Start to archive each flag and read the archive checks. | See [Flag cleanup](#7-flag-cleanup). |
 
@@ -317,9 +332,9 @@ LaunchDarkly tells you why a flag is or is not ready to be removed.
 
 On a live flag, the archive checks show what blocks cleanup:
 
-- The flag is a prerequisite of another flag. This applies to `tenant-dashboard-v2-api` and blocks archiving.
-- The flag serves more than one variation. This applies to `tenant-dashboard-v2-ui` during a rollout.
-- The flag was evaluated in the last 7 days. This applies to both while the apps run.
+- The flag is a prerequisite of another flag. This applies to the backend flags and blocks archiving.
+- The flag serves more than one variation. This applies to a React flag during a rollout.
+- The flag was evaluated in the last 7 days. This applies to all four while the apps run.
 
 LaunchDarkly marks a flag "Ready for code removal" only when it is temporary, at least 30 days old, serving one variation with no changes for 7 days in a critical environment, has code references, and is not a prerequisite. A flag created for a short evaluation will not reach that state, so that recommendation is outside the scope of this demo.
 
@@ -387,6 +402,12 @@ The steps in [Try it](#6-try-it) were run against both stacks, with the same res
 | 6 | Scheduled removal of a tenant target: the tenant turned off about 30 seconds after the scheduled time with no further action. |
 | 7 | React flag off: all 30 tenants off within 2 seconds. |
 | 8 | Backend flag off while the React flag served `true` to all: both flags off for all 30 tenants. Both returned when the backend flag was turned on again. |
+
+Steps 1 to 8 were run when both stacks shared one pair of flags. After each stack was given its own pair, these were checked:
+
+- Each app reads its own flag keys and starts in the classic state.
+- Serving `true` on `platform-dashboard-v2-ui` turned all 30 tenants on in the Java stack and none in the Python stack.
+- Turning `ais-dashboard-v2-api` off turned the Python stack's backend flag off for all 30 tenants and left the Java stack unchanged.
 
 Not yet run against this build: steps 9 and 10, which are read in the LaunchDarkly UI.
 
