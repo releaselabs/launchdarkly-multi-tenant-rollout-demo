@@ -334,7 +334,9 @@ On a live flag, the archive checks show what blocks cleanup:
 
 - The flag is a prerequisite of another flag. This applies to the backend flags and blocks archiving.
 - The flag serves more than one variation. This applies to a React flag during a rollout.
-- The flag was evaluated in the last 7 days. This applies to all four while the apps run.
+- The flag was requested in the last seven days. This applies to all four while the apps run.
+
+Only the prerequisite check blocks archiving; the other two are warnings. The archive panel shows a warning for each critical environment where the flag is not ready, so mark the environment you test in as critical first. Close the panel without archiving.
 
 LaunchDarkly marks a flag "Ready for code removal" only when it is temporary, at least 30 days old, serving one variation with no changes for 7 days in a critical environment, has code references, and is not a prerequisite. A flag created for a short evaluation will not reach that state, so that recommendation is outside the scope of this demo.
 
