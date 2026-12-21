@@ -259,76 +259,69 @@ new_api = client.variation("ais-dashboard-v2-api", context, False)
 
 ## 5. Set up LaunchDarkly
 
-Do this once, in the environment whose keys are in `.env`.
+Do this once, in the environment whose keys are in `.env`. Each stack is set up on its own: use the keys in your stack's column and leave the other stack's flags alone. If you run both stacks, do the whole section once per stack.
 
-### 5.1 Flags
+| | Java 21 + React 18.3 | Python 3.14 + React 19 |
+|---|---|---|
+| React flag | `platform-dashboard-v2-ui` | `ais-dashboard-v2-ui` |
+| Backend flag | `platform-dashboard-v2-api` | `ais-dashboard-v2-api` |
 
-Create four boolean flags, two per stack. Mark all as temporary.
+### 5.1 Create the flags
 
-| Flag key | Used by | Client-side SDK availability | Variations |
-|---|---|---|---|
-| `platform-dashboard-v2-api` | Java backend | On ("SDKs using Client-side ID") | `true` / `false` |
-| `platform-dashboard-v2-ui` | React 18.3 app | On ("SDKs using Client-side ID") | `true` / `false` |
-| `ais-dashboard-v2-api` | Python backend | On ("SDKs using Client-side ID") | `true` / `false` |
-| `ais-dashboard-v2-ui` | React 19 app | On ("SDKs using Client-side ID") | `true` / `false` |
+Create your stack's two flags. For each one:
 
-If you run only one stack, create only its two flags.
+1. Create a boolean flag with the key from the table and the variations `true` and `false`.
+2. Serve `true` when the flag is on and `false` when it is off.
+3. Leave it marked temporary.
+4. Make it available to "SDKs using Client-side ID". This is needed for both flags, including the backend flag: LaunchDarkly requires it of a prerequisite when the dependent flag is read by a client-side SDK.
 
-All flags must be available to client-side SDKs. LaunchDarkly requires this of a prerequisite flag when the dependent flag is used by a client-side SDK.
+### 5.2 Set the prerequisite
 
-For every flag set "If targeting is off, serve" to `false`.
-
-### 5.2 Prerequisite
-
-1. Open `platform-dashboard-v2-ui`, **Targeting** tab.
-2. Add a prerequisite: flag `platform-dashboard-v2-api`, variation `true`.
+1. Open your React flag, **Targeting** tab.
+2. Add a prerequisite: your stack's backend flag, variation `true`.
 3. Save.
-4. Repeat for `ais-dashboard-v2-ui` with prerequisite `ais-dashboard-v2-api`.
 
-### 5.3 Backend flag
+### 5.3 Turn the backend flag on
 
-1. Open `platform-dashboard-v2-api`.
+1. Open your backend flag.
 2. Set the default rule to serve `true`.
-3. Turn the flag on.
-4. Repeat for `ais-dashboard-v2-api`.
+3. Turn the flag on and save.
 
 The backend flag stays on for everyone. All targeting is done on the React flag.
 
-### 5.4 Context kinds
+### 5.4 Turn the React flag on, serving false
 
-`tenant` and `cluster` appear under **Contexts > Context kinds** after the app has run once. You can also create them by hand with those exact keys.
+1. Open your React flag.
+2. Set the default rule to serve `false`.
+3. Turn the flag on and save.
 
-### 5.5 Segments
+The rollout view now shows 0 of 30 tenants on, with no notice about the backend flag. This is the starting state for every test. Each test in the next section adds one rule above the default rule.
 
-Each stack has its own pair of rule-based segments, so a change to one stack's segments does not affect the other. Create the pair for the stack you are running:
-
-| Stack | Segment key | Rule |
-|---|---|---|
-| Java | `platform-internal-users` | context kind `user`, attribute `internal`, is one of `true` |
-| Java | `platform-design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
-| Python | `ais-internal-users` | context kind `user`, attribute `internal`, is one of `true` |
-| Python | `ais-design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
-
-### 5.6 React flag
-
-Turn `platform-dashboard-v2-ui` and `ais-dashboard-v2-ui` on with the default rule serving `false`. Each test in the next section adds one rule above the default rule.
+The context kinds `tenant` and `cluster` appear under **Contexts > Context kinds** after the app has run once. You can also create them by hand with those exact keys.
 
 ## 6. Try it
 
-Run each step on the React flag of the stack you are testing (`platform-dashboard-v2-ui` or `ais-dashboard-v2-ui`), watch that app's rollout view, then remove the rule before the next step. The other stack's app does not change.
+Run each test on your stack's React flag, watch that app's rollout view, then remove the rule before the next test. The other stack's app does not change.
 
 | # | What to do in LaunchDarkly | What you see in the app |
 |---|---|---|
-| 1 | Add a rule: `tenant` `tier` is one of `poc`, serve `true`. Then add `smb`, then `enterprise`. | 10 tenants on, then 20, then 30. |
-| 2 | Add a rule: `cluster` `region` is one of `india`, serve `true`. Then try `cluster` key is one of `cl-aws-us-01`. | The 10 tenants in that region are on. Then the 5 tenants in that cluster. |
+| 1 | Add a rule: `tenant` `tier` is one of `poc`, serve `true`, and save. Add `smb` and save. Add `enterprise` and save. This is a plain rule that serves `true`, not a percentage rollout. | 10 of 30 tenants on, then 20, then 30. Each tier has 10 tenants. |
+| 2 | Add a rule: `cluster` `region` is one of `india`, serve `true`. Then replace it with `cluster` key is one of `cl-aws-us-01`. | Only the 10 tenants in that region are on. Then only the 5 in that cluster. |
 | 3 | Target the individual `tenant` context `tnt-1003`, serve `true`. Then remove it. | Only `tnt-1003` is on. Then none. |
-| 4 | Add a rule: context is in either of that stack's two segments, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
+| 4 | Create your stack's two segments (see below). Add a rule: context is in either segment, serve `true`. | The 3 design partners are on. Tick **View as internal user**: the result line says NEW for any tenant. |
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count never drops, grows as the percentage grows and reaches 30. With 30 sample tenants the share is approximate, and 10% can be none. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every square turns grey and the count shows 0 of 30 within moments, with no reload. |
-| 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Every square turns grey and the count shows the backend flag is off. Turn it on again and the squares return. |
+| 8 | With the React flag serving `true` to all, turn your stack's backend flag off, then on. | 0 of 30 tenants are on and the screen says the backend flag is off. Then all 30 return. |
 | 9 | Open the flag's **Monitoring** tab. | The evaluations chart shows the count for each variation. |
 | 10 | Start to archive each flag and read the archive checks. | See [Flag cleanup](#7-flag-cleanup). |
+
+Segments for test 4. Each stack has its own pair of rule-based segments, each with one rule:
+
+| Segment | Java 21 + React 18.3 | Python 3.14 + React 19 | Rule |
+|---|---|---|---|
+| Internal users | `platform-internal-users` | `ais-internal-users` | context kind `user`, attribute `internal`, is one of `true` |
+| Design partners | `platform-design-partners` | `ais-design-partners` | context kind `tenant`, attribute `designPartner`, is one of `true` |
 
 In a percentage or progressive rollout, choose `tenant` as the context kind. Every user of a tenant then gets the same result.
 
