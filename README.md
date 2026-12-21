@@ -383,12 +383,12 @@ The steps in [Try it](#6-try-it) were run against both stacks, with the same res
 | 2 | Region rule: the 10 tenants in the region on. Cluster rule: the 5 tenants in the cluster on. |
 | 3 | Individual tenant target: only that tenant on, then none after removal. |
 | 4 | Segment rule: the 3 design partners on. An internal user gets the new dashboard on a tenant that is otherwise off. |
-| 5 | Percentage rollout by `tenant`: 5 tenants on at 10%, 6 at 20%, 30 at 100%. Tenants on at 10% stayed on at 20%. No restart or redeploy. |
+| 5 | Percentage rollout by `tenant`: 5 tenants on at 10%, 6 at 20%, 30 at 100%. Tenants on at 10% stayed on at 20%. No restart or redeploy. Progressive rollout by `tenant` with 10%, 20% and 100% stages: 3 tenants on, then 6, then 30, each stage starting on its own. |
 | 6 | Scheduled removal of a tenant target: the tenant turned off about 30 seconds after the scheduled time with no further action. |
 | 7 | React flag off: all 30 tenants off within 2 seconds. |
 | 8 | Backend flag off while the React flag served `true` to all: both flags off for all 30 tenants. Both returned when the backend flag was turned on again. |
 
-Not yet run against this build: the progressive rollout part of step 5, and steps 9 and 10, which are read in the LaunchDarkly UI.
+Not yet run against this build: steps 9 and 10, which are read in the LaunchDarkly UI.
 
 ## Further reading
 
