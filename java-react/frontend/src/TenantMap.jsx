@@ -16,7 +16,7 @@ export default function TenantMap({ rows, selected, onSelect }) {
   return (
     <div>
       <div className="map-head">
-        <h2>Who gets the new dashboard</h2>
+        <h2>Each square is a tenant</h2>
         <div className="seg" role="group" aria-label="Group tenants by">
           <span>Group by</span>
           {Object.entries(GROUPS).map(([key, g]) => (
@@ -60,7 +60,7 @@ export default function TenantMap({ rows, selected, onSelect }) {
         <span className="dot on" /> New dashboard
         <span className="dot off" /> Existing dashboard
         <span className="dp">DP</span> Design partner
-        <span className="grow">Select a tenant to open its screen below.</span>
+        <span className="grow">Select a square to check one tenant.</span>
       </p>
     </div>
   );

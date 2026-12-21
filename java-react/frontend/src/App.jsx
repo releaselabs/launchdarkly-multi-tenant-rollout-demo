@@ -90,6 +90,8 @@ export default function App() {
   const backendOn = rows.filter((r) => r.api).length;
   const tenant = tenants.find((t) => t.key === tenantKey);
 
+  const internal = personaId === 'internal';
+
   return (
     <div className="page">
       <header>
@@ -104,56 +106,40 @@ export default function App() {
         <p className="notice">The React SDK could not connect to LaunchDarkly. Check the client-side ID.</p>
       )}
 
-      <section className="panel summary">
+      <section className="panel">
         <div className="count">
           <strong>{on}</strong> of {rows.length} tenants get the new dashboard
           <span className="percent">{percent}%</span>
         </div>
         <div className="bar"><div style={{ width: `${percent}%` }} /></div>
-        <p className="flags">
-          React flag <code>{FLAG_NEW_DASHBOARD_UI}</code> decides who gets it.
-          Backend flag {dashboard?.flagKey && <code>{dashboard.flagKey}</code>} is{' '}
-          <b className={backendOn ? 'good' : 'bad'}>
-            {rows.length === 0 ? 'loading' : backendOn === rows.length ? 'on' : backendOn === 0 ? 'off' : `on for ${backendOn}`}
-          </b>
-          {rows.length > 0 && backendOn === 0 && ', so the new dashboard is off for everyone'}.
-          Change a flag in LaunchDarkly and this page updates within seconds.
-        </p>
-      </section>
-
-      <section className="panel">
+        {rows.length > 0 && backendOn === 0 && (
+          <p className="notice">The backend flag is off, so the new dashboard is off for everyone.</p>
+        )}
         <TenantMap rows={rows} selected={tenantKey} onSelect={setTenantKey} />
       </section>
 
       <section className="panel">
-        <div className="screen-head">
-          <h2>
-            Screen for {tenantKey}
+        <div className={`verdict ${showNewDashboard ? 'on' : 'off'}`}>
+          <span>
+            {status === 'initializing'
+              ? 'Connecting to LaunchDarkly...'
+              : `${tenantKey} gets the ${showNewDashboard ? 'NEW' : 'EXISTING'} dashboard`}
             <small>{tenant.tier} | {context.cluster.region} | {context.cluster.key}</small>
-          </h2>
-          <label>
-            Signed in as
-            <select value={personaId} onChange={(e) => setPersonaId(e.target.value)}>
-              {personas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
+          </span>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={internal}
+              onChange={(e) => setPersonaId(e.target.checked ? 'internal' : personas[0].id)}
+            />
+            View as internal user
           </label>
         </div>
-        <div className={`verdict ${showNewDashboard ? 'on' : 'off'}`}>
-          {status === 'initializing'
-            ? 'Connecting to LaunchDarkly...'
-            : showNewDashboard
-              ? 'This user gets the NEW dashboard'
-              : 'This user gets the EXISTING dashboard'}
-        </div>
-        {status !== 'initializing' &&
-          (showNewDashboard ? <NewDashboard data={dashboard} /> : <ClassicDashboard data={dashboard} />)}
 
         <details>
-          <summary>Technical details</summary>
+          <summary>Show this tenant's dashboard and the technical details</summary>
+          {status !== 'initializing' &&
+            (showNewDashboard ? <NewDashboard data={dashboard} /> : <ClassicDashboard data={dashboard} />)}
           <table className="kv">
             <tbody>
               <tr>

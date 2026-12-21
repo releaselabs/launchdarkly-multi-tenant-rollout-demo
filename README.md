@@ -118,12 +118,10 @@ Open http://localhost:5174.
 
 ### Finding your way around the screen
 
-The screen answers one question: who gets the new dashboard. Read it top to bottom.
+The screen answers one question: who gets the new dashboard. It has two parts.
 
-- **Count** (top): how many of the 30 sample tenants get the new dashboard, with a bar. It also says whether the backend flag is on.
-- **Who gets the new dashboard** (middle): one square per tenant, green when it gets the new dashboard and grey when it does not. Group the squares by tier, region or cluster to match the rule you are testing. It refreshes every 3 seconds.
-- **Screen for a tenant** (bottom): select a square to open that tenant's screen. It shows the new or the existing dashboard. Use **Signed in as** to switch between a tenant admin, a tenant viewer and an internal user.
-- **Technical details** (bottom, closed by default): the value of each flag and the exact context sent to LaunchDarkly.
+- **Count and squares** (top): how many of the 30 sample tenants get the new dashboard, then one square per tenant, green when it gets the new dashboard and grey when it does not. Group the squares by tier, region or cluster to match the rule you are testing. It refreshes every 3 seconds. A notice appears when the backend flag is off for everyone.
+- **One tenant** (bottom): select a square. One line says whether that tenant gets the new or the existing dashboard. Tick **View as internal user** to check an internal user instead of the tenant's admin. Open **Show this tenant's dashboard and the technical details** to see the dashboard itself, the value of each flag and the exact context sent to LaunchDarkly.
 
 In this document "rollout view" means the count and the squares.
 
@@ -320,7 +318,7 @@ Run each step on the React flag of the stack you are testing (`platform-dashboar
 | 1 | Add a rule: `tenant` `tier` is one of `poc`, serve `true`. Then add `smb`, then `enterprise`. | 10 tenants on, then 20, then 30. |
 | 2 | Add a rule: `cluster` `region` is one of `india`, serve `true`. Then try `cluster` key is one of `cl-aws-us-01`. | The 10 tenants in that region are on. Then the 5 tenants in that cluster. |
 | 3 | Target the individual `tenant` context `tnt-1003`, serve `true`. Then remove it. | Only `tnt-1003` is on. Then none. |
-| 4 | Add a rule: context is in segment `internal-users` or `design-partners`, serve `true`. | The 3 design partners are on in the rollout view. Choose "Internal user" in **Signed in as**: the dashboard is new for any tenant. |
+| 4 | Add a rule: context is in segment `internal-users` or `design-partners`, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every tenant shows the classic dashboard within moments. |
