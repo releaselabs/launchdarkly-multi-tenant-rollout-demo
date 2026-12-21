@@ -118,10 +118,14 @@ Open http://localhost:5174.
 
 ### Finding your way around the screen
 
-- **Tenant** and **Signed in as** (top right): choose which tenant and which kind of user you are. This changes the context sent to LaunchDarkly.
-- **Dashboard** (left): the classic dashboard, or the new one when the React flag is on for this context.
-- **Flag results for this context** (right): the value of each flag, and the exact context sent to LaunchDarkly.
-- **Rollout view** (bottom): what both flags return for each of the 30 sample tenants, with a count and percentage. It refreshes every 3 seconds. Select a row to switch to that tenant.
+The screen answers one question: who gets the new dashboard. Read it top to bottom.
+
+- **Count** (top): how many of the 30 sample tenants get the new dashboard, with a bar. It also says whether the backend flag is on.
+- **Who gets the new dashboard** (middle): one square per tenant, green when it gets the new dashboard and grey when it does not. Group the squares by tier, region or cluster to match the rule you are testing. It refreshes every 3 seconds.
+- **Screen for a tenant** (bottom): select a square to open that tenant's screen. It shows the new or the existing dashboard. Use **Signed in as** to switch between a tenant admin, a tenant viewer and an internal user.
+- **Technical details** (bottom, closed by default): the value of each flag and the exact context sent to LaunchDarkly.
+
+In this document "rollout view" means the count and the squares.
 
 ## 3. How it works
 
@@ -320,7 +324,7 @@ Run each step on the React flag of the stack you are testing (`platform-dashboar
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every tenant shows the classic dashboard within moments. |
-| 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Both columns turn off for every tenant. Turn it on again and both return. |
+| 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Every square turns grey and the count shows the backend flag is off. Turn it on again and the squares return. |
 | 9 | Open the flag's **Monitoring** tab. | The evaluations chart shows the count for each variation. |
 | 10 | Start to archive each flag and read the archive checks. | See [Flag cleanup](#7-flag-cleanup). |
 
