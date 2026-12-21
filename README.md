@@ -323,7 +323,7 @@ Run each step on the React flag of the stack you are testing (`platform-dashboar
 | 2 | Add a rule: `cluster` `region` is one of `india`, serve `true`. Then try `cluster` key is one of `cl-aws-us-01`. | The 10 tenants in that region are on. Then the 5 tenants in that cluster. |
 | 3 | Target the individual `tenant` context `tnt-1003`, serve `true`. Then remove it. | Only `tnt-1003` is on. Then none. |
 | 4 | Add a rule: context is in either of that stack's two segments, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
-| 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
+| 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count never drops, grows as the percentage grows and reaches 30. With 30 sample tenants the share is approximate, and 10% can be none. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
 | 7 | Turn the React flag off. | Every square turns grey and the count shows 0 of 30 within moments, with no reload. |
 | 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Every square turns grey and the count shows the backend flag is off. Turn it on again and the squares return. |
@@ -398,24 +398,22 @@ Tested on macOS with Java 21, Python 3.14, Node.js 24, React 18.3.1 and React 19
 - With only the backend flag on, both backends return the new API response for all 30 tenants without a restart, and the React flag stays off.
 - With the prerequisite set and both flags on, serving `true`, all 30 tenants get the new dashboard in the browser.
 
-The steps in [Try it](#6-try-it) were run against both stacks, with the same result on each:
+The steps in [Try it](#6-try-it) were run against each stack on its own flags and segments:
 
 | # | Result |
 |---|---|
-| 1 | Tier rule: 10 tenants on, then 20, then 30. |
-| 2 | Region rule: the 10 tenants in the region on. Cluster rule: the 5 tenants in the cluster on. |
-| 3 | Individual tenant target: only that tenant on, then none after removal. |
-| 4 | Segment rule: the 3 design partners on. An internal user gets the new dashboard on a tenant that is otherwise off. |
-| 5 | Percentage rollout by `tenant`: 5 tenants on at 10%, 6 at 20%, 30 at 100%. Tenants on at 10% stayed on at 20%. No restart or redeploy. Progressive rollout by `tenant` with 10%, 20% and 100% stages: 3 tenants on, then 6, then 30, each stage starting on its own. |
-| 6 | Scheduled removal of a tenant target: the tenant turned off about 30 seconds after the scheduled time with no further action. |
-| 7 | React flag off: all 30 tenants off within 2 seconds. |
-| 8 | Backend flag off while the React flag served `true` to all: both flags off for all 30 tenants. Both returned when the backend flag was turned on again. |
+| 1 | Tier rule: 10 tenants on, then 20, then 30, on both stacks. |
+| 2 | Region rule: the 10 tenants in the region on. Cluster rule: the 5 tenants in the cluster on. Same on both stacks. |
+| 3 | Individual tenant target: only that tenant on, then none after removal. Same on both stacks. |
+| 4 | Segment rule with the stack's own segments: the 3 design partners on. An internal user gets the new dashboard on a tenant that is otherwise off. Same on both stacks. |
+| 5 | Percentage rollout by `tenant` at 10%, 20%, 100%: 2, 6, 30 tenants on the Java stack and 0, 5, 30 on the Python stack. Tenants on at 10% stayed on at 20%. No restart or redeploy. Progressive rollout by `tenant` with 10%, 20% and 100% stages of one minute: 3, 6, 30 on the Java stack and 2, 5, 30 on the Python stack, each stage starting on its own. |
+| 6 | Scheduled removal of a tenant target: the tenant turned off about 30 seconds after the scheduled time with no further action, on both stacks. |
+| 7 | React flag off: all 30 tenants off within 2 seconds. Turning the Java stack's flag off left the Python stack at 30 until its own flag was turned off. |
+| 8 | Backend flag off while the React flag served `true` to all: 0 of 30 on and the screen shows the backend-flag notice. All 30 returned when the backend flag was turned on again. Turning one stack's backend flag off left the other stack at 30. |
 
-Steps 1 to 8 were run when both stacks shared one pair of flags. After each stack was given its own pair, these were checked:
+The percentage in step 5 is approximate with 30 tenants, and each flag picks its own tenants, so a 10% step can turn on no tenants at all.
 
-- Each app reads its own flag keys and starts in the classic state.
-- Serving `true` on `platform-dashboard-v2-ui` turned all 30 tenants on in the Java stack and none in the Python stack.
-- Turning `ais-dashboard-v2-api` off turned the Python stack's backend flag off for all 30 tenants and left the Java stack unchanged.
+In this run the changes were made through the LaunchDarkly API, not by clicking in the LaunchDarkly UI. The progressive rollout was set on a rule that matches every tenant, not on the default rule.
 
 Not yet run against this build: steps 9 and 10, which are read in the LaunchDarkly UI.
 
