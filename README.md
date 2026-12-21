@@ -121,7 +121,9 @@ Open http://localhost:5174.
 The screen answers one question: who gets the new dashboard. It has two parts.
 
 - **Count and squares** (top): how many of the 30 sample tenants get the new dashboard, then one square per tenant, green when it gets the new dashboard and grey when it does not. Group the squares by tier, region or cluster to match the rule you are testing. It refreshes every 3 seconds. A notice appears when the backend flag is off for everyone.
-- **One tenant** (bottom): select a square. One line says whether that tenant gets the new or the existing dashboard. Tick **View as internal user** to check an internal user instead of the tenant's admin. Open **Show this tenant's dashboard and the technical details** to see the dashboard itself, the value of each flag and the exact context sent to LaunchDarkly.
+- **One tenant** (bottom): select a square. One line says whether that tenant gets the new or the existing dashboard. Tick **View as internal user** to check an internal user instead of the tenant's admin. Open **Show technical details** to see the value of each flag and the exact context sent to LaunchDarkly.
+
+The new dashboard is a stand-in for the feature being released. The demo does not draw it; it reports who would get it.
 
 In this document "rollout view" means the count and the squares.
 
@@ -148,7 +150,7 @@ The React app and the backend send the same context, so both flags are evaluated
 
 The flow on each page load:
 
-1. The React app evaluates its React flag and shows the new or the classic dashboard.
+1. The React app evaluates its React flag and reports whether the tenant gets the new or the existing dashboard.
 2. The React app calls the backend with the same context.
 3. The backend evaluates its backend flag and returns the new or the classic response.
 4. When a flag changes in LaunchDarkly, both SDKs receive the change over their streaming connection and the screen updates without a reload.
@@ -321,7 +323,7 @@ Run each step on the React flag of the stack you are testing (`platform-dashboar
 | 4 | Add a rule: context is in segment `internal-users` or `design-partners`, serve `true`. | The 3 design partners are on in the rollout view. Tick **View as internal user**: the result line says NEW for any tenant. |
 | 5 | Set the default rule to a percentage rollout by `tenant`: 10% `true`. Then 20%, then 100%. Repeat with a progressive rollout. | The count rises with each step. With 30 sample tenants the share is approximate. |
 | 6 | Target the individual `tenant` context `tnt-1003` and schedule its removal a few minutes ahead. | `tnt-1003` is on, then turns off at the scheduled time with no further action. |
-| 7 | Turn the React flag off. | Every tenant shows the classic dashboard within moments. |
+| 7 | Turn the React flag off. | Every square turns grey and the count shows 0 of 30 within moments, with no reload. |
 | 8 | With the React flag serving `true` to all, turn that stack's backend flag (`platform-dashboard-v2-api` or `ais-dashboard-v2-api`) off. | Every square turns grey and the count shows the backend flag is off. Turn it on again and the squares return. |
 | 9 | Open the flag's **Monitoring** tab. | The evaluations chart shows the count for each variation. |
 | 10 | Start to archive each flag and read the archive checks. | See [Flag cleanup](#7-flag-cleanup). |
@@ -375,7 +377,7 @@ java-react/
       flags.js                flag key
       context.js              builds the context
       main.jsx                creates the LaunchDarkly provider
-      App.jsx                 reads the flag, switches dashboards
+      App.jsx                 reads the flag, shows the result
 python-react/
   backend/                    Flask API
     flags.py                  flag keys

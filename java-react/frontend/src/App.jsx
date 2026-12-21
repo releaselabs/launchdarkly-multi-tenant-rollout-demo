@@ -4,8 +4,6 @@ import { FLAG_NEW_DASHBOARD_UI } from './flags.js';
 import { STACK_LABEL } from './stack.js';
 import { buildContext, tenants, personas } from './context.js';
 import MissingKey from './MissingKey.jsx';
-import ClassicDashboard from './ClassicDashboard.jsx';
-import NewDashboard from './NewDashboard.jsx';
 import TenantMap from './TenantMap.jsx';
 
 async function postJson(url, body) {
@@ -137,9 +135,7 @@ export default function App() {
         </div>
 
         <details>
-          <summary>Show this tenant's dashboard and the technical details</summary>
-          {status !== 'initializing' &&
-            (showNewDashboard ? <NewDashboard data={dashboard} /> : <ClassicDashboard data={dashboard} />)}
+          <summary>Show technical details</summary>
           <table className="kv">
             <tbody>
               <tr>
