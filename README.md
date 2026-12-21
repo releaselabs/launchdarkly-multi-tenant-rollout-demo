@@ -375,7 +375,20 @@ Tested on macOS with Java 21, Python 3.14, Node.js 24, React 18.3.1 and React 19
 - With only the backend flag on, both backends return the new API response for all 30 tenants without a restart, and the React flag stays off.
 - With the prerequisite set and both flags on, serving `true`, all 30 tenants get the new dashboard in the browser.
 
-Not yet run against this build: the targeting, percentage, timed access and rollback steps in [Try it](#6-try-it).
+The steps in [Try it](#6-try-it) were run against both stacks, with the same result on each:
+
+| # | Result |
+|---|---|
+| 1 | Tier rule: 10 tenants on, then 20, then 30. |
+| 2 | Region rule: the 10 tenants in the region on. Cluster rule: the 5 tenants in the cluster on. |
+| 3 | Individual tenant target: only that tenant on, then none after removal. |
+| 4 | Segment rule: the 3 design partners on. An internal user gets the new dashboard on a tenant that is otherwise off. |
+| 5 | Percentage rollout by `tenant`: 5 tenants on at 10%, 6 at 20%, 30 at 100%. Tenants on at 10% stayed on at 20%. No restart or redeploy. |
+| 6 | Scheduled removal of a tenant target: the tenant turned off about 30 seconds after the scheduled time with no further action. |
+| 7 | React flag off: all 30 tenants off within 2 seconds. |
+| 8 | Backend flag off while the React flag served `true` to all: both flags off for all 30 tenants. Both returned when the backend flag was turned on again. |
+
+Not yet run against this build: the progressive rollout part of step 5, and steps 9 and 10, which are read in the LaunchDarkly UI.
 
 ## Further reading
 
