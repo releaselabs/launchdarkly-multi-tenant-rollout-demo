@@ -372,6 +372,10 @@ Tested on macOS with Java 21, Python 3.14, Node.js 24, React 18.3.1 and React 19
 - Both backends and both React apps start and connect to LaunchDarkly.
 - The "LaunchDarkly key missing" screen appears when either key is empty.
 - With both flags off, every tenant gets the classic dashboard and the classic API response.
+- With only the backend flag on, both backends return the new API response for all 30 tenants without a restart, and the React flag stays off.
+- With the prerequisite set and both flags on, serving `true`, all 30 tenants get the new dashboard in the browser.
+
+Not yet run against this build: the targeting, percentage, timed access and rollback steps in [Try it](#6-try-it).
 
 ## Further reading
 
