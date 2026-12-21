@@ -1,0 +1,24 @@
+name: LaunchDarkly code references
+
+# Scans the repository for feature flag keys and reports where each flag is
+# used to LaunchDarkly (Flag > Code references). Requires:
+#   - repository secret   LD_ACCESS_TOKEN  (LaunchDarkly API access token, Writer role or code-reference write access)
+#   - repository variable LD_PROJECT_KEY   (the LaunchDarkly project key)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  code-references:
+    name: Find flag code references
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 11
+      - uses: launchdarkly/find-code-references@v2
+        with:
+          accessToken: ${{ secrets.LD_ACCESS_TOKEN }}
+          projKey: ${{ vars.LD_PROJECT_KEY }}

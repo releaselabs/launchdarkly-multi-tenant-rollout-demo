@@ -1,0 +1,266 @@
+{
+  "clusters": [
+    {
+      "key": "cl-aws-in-01",
+      "region": "india",
+      "cloud": "aws"
+    },
+    {
+      "key": "cl-azure-in-01",
+      "region": "india",
+      "cloud": "azure"
+    },
+    {
+      "key": "cl-aws-us-01",
+      "region": "usa",
+      "cloud": "aws"
+    },
+    {
+      "key": "cl-gcp-us-01",
+      "region": "usa",
+      "cloud": "gcp"
+    },
+    {
+      "key": "cl-azure-eu-01",
+      "region": "europe",
+      "cloud": "azure"
+    },
+    {
+      "key": "cl-gcp-eu-01",
+      "region": "europe",
+      "cloud": "gcp"
+    }
+  ],
+  "tenants": [
+    {
+      "key": "tnt-1001",
+      "name": "Sample Tenant 01",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-aws-in-01"
+    },
+    {
+      "key": "tnt-1002",
+      "name": "Sample Tenant 02",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-azure-in-01"
+    },
+    {
+      "key": "tnt-1003",
+      "name": "Sample Tenant 03",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-aws-us-01"
+    },
+    {
+      "key": "tnt-1004",
+      "name": "Sample Tenant 04",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-gcp-us-01"
+    },
+    {
+      "key": "tnt-1005",
+      "name": "Sample Tenant 05",
+      "tier": "smb",
+      "designPartner": true,
+      "cluster": "cl-azure-eu-01"
+    },
+    {
+      "key": "tnt-1006",
+      "name": "Sample Tenant 06",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-gcp-eu-01"
+    },
+    {
+      "key": "tnt-1007",
+      "name": "Sample Tenant 07",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-aws-in-01"
+    },
+    {
+      "key": "tnt-1008",
+      "name": "Sample Tenant 08",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-azure-in-01"
+    },
+    {
+      "key": "tnt-1009",
+      "name": "Sample Tenant 09",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-aws-us-01"
+    },
+    {
+      "key": "tnt-1010",
+      "name": "Sample Tenant 10",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-gcp-us-01"
+    },
+    {
+      "key": "tnt-1011",
+      "name": "Sample Tenant 11",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-azure-eu-01"
+    },
+    {
+      "key": "tnt-1012",
+      "name": "Sample Tenant 12",
+      "tier": "poc",
+      "designPartner": true,
+      "cluster": "cl-gcp-eu-01"
+    },
+    {
+      "key": "tnt-1013",
+      "name": "Sample Tenant 13",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-aws-in-01"
+    },
+    {
+      "key": "tnt-1014",
+      "name": "Sample Tenant 14",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-azure-in-01"
+    },
+    {
+      "key": "tnt-1015",
+      "name": "Sample Tenant 15",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-aws-us-01"
+    },
+    {
+      "key": "tnt-1016",
+      "name": "Sample Tenant 16",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-gcp-us-01"
+    },
+    {
+      "key": "tnt-1017",
+      "name": "Sample Tenant 17",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-azure-eu-01"
+    },
+    {
+      "key": "tnt-1018",
+      "name": "Sample Tenant 18",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-gcp-eu-01"
+    },
+    {
+      "key": "tnt-1019",
+      "name": "Sample Tenant 19",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-aws-in-01"
+    },
+    {
+      "key": "tnt-1020",
+      "name": "Sample Tenant 20",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-azure-in-01"
+    },
+    {
+      "key": "tnt-1021",
+      "name": "Sample Tenant 21",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-aws-us-01"
+    },
+    {
+      "key": "tnt-1022",
+      "name": "Sample Tenant 22",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-gcp-us-01"
+    },
+    {
+      "key": "tnt-1023",
+      "name": "Sample Tenant 23",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-azure-eu-01"
+    },
+    {
+      "key": "tnt-1024",
+      "name": "Sample Tenant 24",
+      "tier": "enterprise",
+      "designPartner": true,
+      "cluster": "cl-gcp-eu-01"
+    },
+    {
+      "key": "tnt-1025",
+      "name": "Sample Tenant 25",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-aws-in-01"
+    },
+    {
+      "key": "tnt-1026",
+      "name": "Sample Tenant 26",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-azure-in-01"
+    },
+    {
+      "key": "tnt-1027",
+      "name": "Sample Tenant 27",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-aws-us-01"
+    },
+    {
+      "key": "tnt-1028",
+      "name": "Sample Tenant 28",
+      "tier": "smb",
+      "designPartner": false,
+      "cluster": "cl-gcp-us-01"
+    },
+    {
+      "key": "tnt-1029",
+      "name": "Sample Tenant 29",
+      "tier": "enterprise",
+      "designPartner": false,
+      "cluster": "cl-azure-eu-01"
+    },
+    {
+      "key": "tnt-1030",
+      "name": "Sample Tenant 30",
+      "tier": "poc",
+      "designPartner": false,
+      "cluster": "cl-gcp-eu-01"
+    }
+  ],
+  "personas": [
+    {
+      "id": "admin",
+      "label": "Tenant admin",
+      "role": "admin",
+      "internal": false
+    },
+    {
+      "id": "viewer",
+      "label": "Tenant viewer",
+      "role": "viewer",
+      "internal": false
+    },
+    {
+      "id": "internal",
+      "label": "Internal user",
+      "role": "admin",
+      "internal": true
+    }
+  ]
+}

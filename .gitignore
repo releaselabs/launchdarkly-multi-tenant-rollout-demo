@@ -1,0 +1,14 @@
+# keys live in .env; see .env.example
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
